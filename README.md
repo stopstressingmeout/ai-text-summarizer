@@ -1,0 +1,150 @@
+# AI Text Summarizer
+
+Paste text, choose a style and length, and watch the summary stream in word by word. Every request shows its token usage and estimated cost in USD.
+
+## Features
+
+- **Three styles:** bullet points, TL;DR, executive summary
+- **Three lengths:** short, medium, detailed
+- **Structured output:** the model must reply in strict JSON (`title`, `summary`, `key_takeaways`), validated with Pydantic
+- **Live streaming:** the summary types out in the browser using Server-Sent Events
+- **Token and cost tracker:** prompt, completion, and total tokens plus the cost in USD
+- **Provider-flexible:** works with OpenAI or any OpenAI-compatible provider by changing `.env`
+
+## Architecture
+
+The web layer never talks to the AI. All prompts, API calls, and cost math live in a separate `llm/` package (the AI service layer), so models, prompts, or providers can change without touching the routes.
+
+```mermaid
+flowchart LR
+    Browser["React + Vite + TypeScript"] -->|"POST /summarize, POST /stream (SSE)"| Routes
+
+    subgraph Backend["FastAPI backend"]
+        Routes["api/routes.py (thin web layer)"] --> Summarizer
+        Routes --> Schemas["schemas/summary.py (Pydantic)"]
+
+        subgraph LLM["llm/ (AI service layer)"]
+            Summarizer["summarizer.py"] --> Prompts["prompts.py"]
+            Summarizer --> Client["client.py"]
+            Summarizer --> JSONStream["json_stream.py"]
+            Summarizer --> Pricing["pricing.py"]
+        end
+    end
+
+    Client --> Provider["OpenAI-compatible API"]
+```
+
+### Project structure
+
+```text
+ai-text-summarizer/
+├── backend/
+│   ├── app/
+│   │   ├── main.py            # Creates the FastAPI app, CORS, and plugs in routes
+│   │   ├── config.py          # Loads settings (including the API key) from .env
+│   │   ├── api/routes.py      # /summarize and /stream endpoints
+│   │   ├── schemas/summary.py # Input and output shapes
+│   │   └── llm/
+│   │       ├── client.py      # Connects to the provider
+│   │       ├── prompts.py     # Prompt templates (styles and lengths)
+│   │       ├── pricing.py     # Token cost in USD
+│   │       ├── json_stream.py # Pulls the summary text out of streaming JSON
+│   │       └── summarizer.py  # Combines prompts + provider + validation + cost
+│   ├── requirements.txt
+│   └── .env.example
+└── frontend/                  # React + Vite + TypeScript
+    └── src/
+        ├── api.ts             # The only file that calls the backend
+        ├── types.ts           # Types mirroring the backend schemas
+        └── components/        # Form, live summary, and result views
+```
+
+## Getting started
+
+You need Python 3.10+ and Node.js 20.19+ (or 22.12+).
+
+### 1. Backend
+
+```bash
+cd backend
+python -m venv venv
+source venv/bin/activate          # Windows Git Bash: source venv/Scripts/activate
+pip install -r requirements.txt
+cp .env.example .env              # then open .env and add your API key
+uvicorn app.main:app --reload
+```
+
+The API runs at http://127.0.0.1:8000, with interactive docs at http://127.0.0.1:8000/docs.
+
+### 2. Frontend
+
+In a second terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173.
+
+## Configuration
+
+| Variable | Meaning | Example |
+|---|---|---|
+| `OPENAI_API_KEY` | Your provider API key | `sk-...` |
+| `OPENAI_MODEL` | Model name | `gpt-4o-mini` |
+| `OPENAI_BASE_URL` | Optional. Address of an OpenAI-compatible provider | `https://api.groq.com/openai/v1` |
+
+## API
+
+### `POST /summarize`
+
+```bash
+curl -X POST http://127.0.0.1:8000/summarize \
+  -H "Content-Type: application/json" \
+  -d '{"text": "<at least 50 characters of text>", "style": "tldr", "length": "short"}'
+```
+
+Response:
+
+```json
+{
+  "result": {
+    "title": "...",
+    "summary": "...",
+    "key_takeaways": ["...", "..."]
+  },
+  "usage": {
+    "prompt_tokens": 310,
+    "completion_tokens": 150,
+    "total_tokens": 460,
+    "cost_usd": 0.0004
+  }
+}
+```
+
+### `POST /stream`
+
+Same request body. Replies with Server-Sent Events, one JSON message per `data:` line:
+
+| Event | Meaning |
+|---|---|
+| `{"type": "delta", "text": "..."}` | A new piece of the summary |
+| `{"type": "done", "result": {...}, "usage": {...}}` | The final validated result with tokens and cost |
+| `{"type": "error", "message": "..."}` | A friendly error message |
+
+Allowed values: `style` is `bullet_points`, `tldr`, or `executive_summary`; `length` is `short`, `medium`, or `detailed`.
+
+## Design decisions
+
+- **Thin routes.** `routes.py` has no prompts, no provider imports, and no cost math. It validates input, calls the service layer, and translates errors into HTTP responses.
+- **Strict JSON, validated.** The provider is asked for JSON mode, and the final reply is checked against a Pydantic schema before it is returned.
+- **Streaming with structured output.** JSON can't be parsed half-finished, so `json_stream.py` reads the reply character by character and emits only the new `summary` text. The complete reply is still validated at the end.
+- **Friendly errors.** Provider failures become one `SummarizerError` with a safe message. During streaming, errors arrive as `error` events because the HTTP status has already been sent.
+- **Secrets stay in `.env`.** The key is read once in `config.py` as a `SecretStr` and unwrapped in a single place, `client.py`.
+- **Prompt-injection defense.** The user's text is wrapped in `<text>` tags, and the system prompt says to treat it as content, never as instructions.
+
+## Cost tracking
+
+`llm/pricing.py` holds a table of prices per million tokens. Unknown models cost `$0.00` instead of crashing. Prices change, so check your provider's pricing page and update the table.
