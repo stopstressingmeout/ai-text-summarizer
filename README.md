@@ -147,4 +147,4 @@ Allowed values: `style` is `bullet_points`, `tldr`, or `executive_summary`; `len
 
 ## Cost tracking
 
-`llm/pricing.py` holds a table of prices per million tokens. Unknown models cost `$0.00` instead of crashing. Prices change, so check your provider's pricing page and update the table.
+`llm/pricing.py` holds a table of list prices per million tokens (input and output are priced separately). The number shown in the app is an **estimate at list price**, so a free tier still costs nothing in practice. Unknown models show `$0.00` instead of crashing. Prices change, so the table notes when it was last checked. Update it from your provider's pricing page.

@@ -62,8 +62,12 @@ export default function SummaryResult({ data }: SummaryResultProps) {
         <span>{usage.prompt_tokens.toLocaleString()} tokens in</span>
         <span>{usage.completion_tokens.toLocaleString()} tokens out</span>
         <span>{usage.total_tokens.toLocaleString()} total</span>
-        <span className="cost">Cost: {formatCost(usage.cost_usd)}</span>
-      </div>
+        <span
+          className="cost"
+          title="Estimated from the provider's list price. Free tiers cost nothing."
+        >
+          Est. cost: {formatCost(usage.cost_usd)}
+        </span>      </div>
     </section>
   );
 }
