@@ -4,6 +4,13 @@
   padding: 2.5rem 1.25rem 4rem;
 }
 
+.app-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
 .app h1 {
   margin: 0 0 0.25rem;
   font-size: 1.9rem;
@@ -11,12 +18,30 @@
 
 .subtitle {
   margin: 0 0 1.5rem;
-  color: #6b7280;
+  color: var(--text-muted);
+}
+
+.theme-toggle {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  background: var(--hover);
 }
 
 .card {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 12px;
   padding: 1.25rem 1.5rem;
   margin-bottom: 1.25rem;
@@ -33,26 +58,35 @@
 .text-input {
   width: 100%;
   padding: 0.75rem;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
+  background: var(--input-bg);
+  color: var(--text);
   font: inherit;
   resize: vertical;
 }
 
+.text-input::placeholder {
+  color: var(--text-muted);
+}
+
 .text-input:focus,
-select:focus {
-  outline: 2px solid #6366f1;
-  outline-offset: 1px;
+select:focus,
+.theme-toggle:focus-visible,
+.copy-button:focus-visible,
+.primary-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .counter {
   margin: 0.35rem 0 1rem;
   font-size: 0.85rem;
-  color: #6b7280;
+  color: var(--text-muted);
 }
 
 .counter.warn {
-  color: #b45309;
+  color: var(--warn);
 }
 
 .options {
@@ -68,9 +102,10 @@ select:focus {
 select {
   width: 100%;
   padding: 0.55rem 0.6rem;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
-  background: #ffffff;
+  background: var(--input-bg);
+  color: var(--text);
   font: inherit;
 }
 
@@ -79,34 +114,34 @@ select {
   padding: 0.75rem 1rem;
   border: none;
   border-radius: 8px;
-  background: #4f46e5;
-  color: #ffffff;
+  background: var(--primary);
+  color: var(--on-primary);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
 }
 
 .primary-button:hover:not(:disabled) {
-  background: #4338ca;
+  background: var(--primary-hover);
 }
 
 .primary-button:disabled {
-  background: #a5b4fc;
+  background: var(--primary-disabled);
   cursor: not-allowed;
 }
 
 
 .loading {
-  color: #6b7280;
+  color: var(--text-muted);
   text-align: center;
 }
 
 .error-box {
   padding: 0.85rem 1rem;
-  border: 1px solid #fecaca;
+  border: 1px solid var(--error-border);
   border-radius: 8px;
-  background: #fef2f2;
-  color: #b91c1c;
+  background: var(--error-bg);
+  color: var(--error-text);
 }
 
 
@@ -139,21 +174,21 @@ select {
   flex-wrap: wrap;
   gap: 0.5rem 1rem;
   padding-top: 0.9rem;
-  border-top: 1px solid #e5e7eb;
-  color: #6b7280;
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
   font-size: 0.85rem;
 }
 
 .usage .cost {
   margin-left: auto;
-  color: #1f2937;
+  color: var(--text);
   font-weight: 600;
 }
 
 
 .live-label {
   margin: 0 0 0.5rem;
-  color: #6b7280;
+  color: var(--text-muted);
   font-size: 0.85rem;
   font-weight: 600;
 }
@@ -164,7 +199,7 @@ select {
   height: 1.1em;
   margin-left: 2px;
   vertical-align: text-bottom;
-  background: #4f46e5;
+  background: var(--accent);
   animation: blink 1s steps(2, start) infinite;
 }
 
@@ -173,6 +208,7 @@ select {
     visibility: hidden;
   }
 }
+
 
 .result-header {
   display: flex;
@@ -189,17 +225,17 @@ select {
 .copy-button {
   flex-shrink: 0;
   padding: 0.35rem 0.8rem;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
-  background: #ffffff;
-  color: #374151;
+  background: var(--surface);
+  color: var(--text);
   font: inherit;
   font-size: 0.85rem;
   cursor: pointer;
 }
 
 .copy-button:hover {
-  background: #f3f4f6;
+  background: var(--hover);
 }
 
 @media (max-width: 520px) {
