@@ -1,22 +1,29 @@
 import { useEffect, useRef, useState } from "react";
 import "./App.css";
 import { streamSummary } from "./api";
+import HistoryList from "./components/HistoryList";
 import LiveSummary from "./components/LiveSummary";
 import SummarizerForm from "./components/SummarizerForm";
 import SummaryResult from "./components/SummaryResult";
 import ThemeToggle from "./components/ThemeToggle";
+import { createEntry } from "./history";
+import type { HistoryEntry } from "./history";
 import type { SummarizeRequest, SummarizeResponse } from "./types";
+import { useHistory } from "./useHistory";
 import { useTheme } from "./useTheme";
 
 function App() {
   const { theme, toggleTheme } = useTheme();
+  const { entries, addEntry, removeEntry, clearHistory } = useHistory();
 
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [liveText, setLiveText] = useState("");
   const [data, setData] = useState<SummarizeResponse | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const controllerRef = useRef<AbortController | null>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     return () => controllerRef.current?.abort();
@@ -30,6 +37,7 @@ function App() {
     setIsLoading(true);
     setError(null);
     setData(null);
+    setSelectedId(null);
     setLiveText("");
 
     try {
@@ -37,12 +45,16 @@ function App() {
         request,
         {
           onDelta: (text) => setLiveText((previous) => previous + text),
-          onDone: (response) => setData(response),
+          onDone: (response) => {
+            const entry = createEntry(request, response);
+            addEntry(entry);
+            setSelectedId(entry.id);
+            setData(response);
+          },
         },
         controller.signal,
       );
     } catch (err) {
-      // A cancelled request is not an error. A newer request replaced it.
       if (controller.signal.aborted) return;
       setLiveText("");
       setError(err instanceof Error ? err.message : "Something went wrong.");
@@ -51,6 +63,17 @@ function App() {
         setIsLoading(false);
       }
     }
+  }
+
+  function handleSelect(entry: HistoryEntry) {
+    setError(null);
+    setLiveText("");
+    setData(entry.response);
+    setSelectedId(entry.id);
+
+    window.requestAnimationFrame(() => {
+      resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   }
 
   return (
@@ -70,7 +93,17 @@ function App() {
       )}
       {error && <p className="error-box">{error}</p>}
       {!data && liveText && <LiveSummary text={liveText} />}
-      {data && <SummaryResult data={data} />}
+
+      <div ref={resultRef}>{data && <SummaryResult data={data} />}</div>
+
+      <HistoryList
+        entries={entries}
+        selectedId={selectedId}
+        isBusy={isLoading}
+        onSelect={handleSelect}
+        onDelete={removeEntry}
+        onClear={clearHistory}
+      />
     </main>
   );
 }

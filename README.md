@@ -10,6 +10,7 @@ Paste text, choose a style and length, and watch the summary stream in word by w
 - **Live streaming:** the summary types out in the browser using Server-Sent Events
 - **Token and cost tracker:** prompt, completion, and total tokens plus the cost in USD
 - **Provider-flexible:** works with OpenAI or any OpenAI-compatible provider by changing `.env`
+- **Summary history:** the last 20 summaries are saved in your browser only (never sent anywhere) and can be reopened or deleted
 
 ## Architecture
 
