@@ -1,0 +1,80 @@
+.field-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.35rem;
+}
+
+.field-row .field-label {
+  margin-bottom: 0;
+}
+
+.upload-button {
+  padding: 0.2rem 0.3rem;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.upload-button:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.upload-button:disabled {
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+.upload-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.dropzone {
+  position: relative;
+  border-radius: 8px;
+}
+
+.dropzone.dragging .text-input {
+  border-color: var(--accent);
+  outline: 2px dashed var(--accent);
+  outline-offset: 2px;
+}
+
+.drop-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--accent);
+  font-weight: 600;
+  opacity: 0.92;
+  pointer-events: none;
+}
+
+.file-notice {
+  margin: 0 0 1rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.file-notice.warning {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+.file-notice.error {
+  border-color: var(--error-border);
+  background: var(--error-bg);
+  color: var(--error-text);
+}
