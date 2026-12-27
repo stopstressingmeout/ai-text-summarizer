@@ -23,6 +23,8 @@ function saveTheme(theme: Theme): void {
   try {
     window.localStorage.setItem(STORAGE_KEY, theme);
   } catch {
+    // Storage can be blocked (for example in private browsing).
+    // The theme still works for this visit, it just won't be remembered.
   }
 }
 

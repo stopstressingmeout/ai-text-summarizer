@@ -104,5 +104,6 @@ export function saveHistory(entries: HistoryEntry[]): void {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
   } catch {
+    // Storage can be blocked or full. The app keeps working, it just won't remember.
   }
 }

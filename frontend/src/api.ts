@@ -25,6 +25,7 @@ async function readErrorResponse(response: Response): Promise<Error> {
   try {
     body = await response.json();
   } catch {
+    // The error reply wasn't JSON, so we fall back to the status code.
   }
   return new Error(extractErrorMessage(body, response.status));
 }
@@ -40,8 +41,8 @@ export async function summarizeText(
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(request),
     });
-  } catch {
-    throw new Error("Can't reach the backend. Is it running?");
+  } catch (error) {
+    throw new Error("Can't reach the backend. Is it running?", { cause: error });
   }
 
   if (!response.ok) {
@@ -67,7 +68,7 @@ export async function streamSummary(
     });
   } catch (error) {
     if (signal?.aborted) throw error;
-    throw new Error("Can't reach the backend. Is it running?");
+    throw new Error("Can't reach the backend. Is it running?", { cause: error });
   }
 
   if (!response.ok) {
@@ -95,8 +96,8 @@ export async function streamSummary(
     let event: StreamEvent;
     try {
       event = JSON.parse(payload) as StreamEvent;
-    } catch {
-      return; 
+    } catch (error) {
+      throw new Error("Failed to parse streaming response.", { cause: error });
     }
 
     if (event.type === "delta") {
@@ -111,7 +112,9 @@ export async function streamSummary(
 
   function failRead(error: unknown): never {
     if (signal?.aborted) throw error;
-    throw new Error("The connection was interrupted. Please try again.");
+    throw new Error("The connection was interrupted. Please try again.", {
+      cause: error,
+    });
   }
 
   let chunk = await reader.read().catch(failRead);
