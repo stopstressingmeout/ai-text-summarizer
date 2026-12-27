@@ -6,22 +6,17 @@ from app.config import settings
 
 app = FastAPI(
     title="AI Text Summarizer",
-    description="Summarizes text with different styles and lengths using OpenAI.",
-    version="0.3.0",
+    description="Summarizes text with different styles and lengths using an LLM.",
+    version="1.0.0",
 )
 
-# The "guest list": which web pages may talk to this API from a browser.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-    ],
+    allow_origins=settings.cors_origin_list,
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
 
-# Plug in the endpoints defined in api/routes.py.
 app.include_router(router)
 
 
