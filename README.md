@@ -17,22 +17,43 @@ Paste text, choose a style and length, and watch the summary stream in word by w
 The web layer never talks to the AI. All prompts, API calls, and cost math live in a separate `llm/` package (the AI service layer), so models, prompts, or providers can change without touching the routes.
 
 ```mermaid
-flowchart LR
-    Browser["React + Vite + TypeScript"] -->|"POST /summarize, POST /stream (SSE)"| Routes
+flowchart TD
+    Browser["Browser - React, Vite, TypeScript"]
+    Routes["routes.py - thin web layer"]
+    Schemas["summary.py - Pydantic schemas"]
+    Provider["OpenAI-compatible API"]
 
-    subgraph Backend["FastAPI backend"]
-        Routes["api/routes.py (thin web layer)"] --> Summarizer
-        Routes --> Schemas["schemas/summary.py (Pydantic)"]
-
-        subgraph LLM["llm/ (AI service layer)"]
-            Summarizer["summarizer.py"] --> Prompts["prompts.py"]
-            Summarizer --> Client["client.py"]
-            Summarizer --> JSONStream["json_stream.py"]
-            Summarizer --> Pricing["pricing.py"]
-        end
+    subgraph LLM_Layer["AI service layer - backend/app/llm"]
+        Summarizer["summarizer.py"]
+        Prompts["prompts.py"]
+        Client["client.py"]
+        JSONStream["json_stream.py"]
+        Pricing["pricing.py"]
     end
 
-    Client --> Provider["OpenAI-compatible API"]
+    Browser -->|HTTP and SSE| Routes
+    Routes --> Schemas
+    Routes --> Summarizer
+    Summarizer --> Prompts
+    Summarizer --> Client
+    Summarizer --> JSONStream
+    Summarizer --> Pricing
+    Client --> Provider
+```
+```text
+Browser (React + Vite + TypeScript)
+   |  HTTP and SSE
+   v
+routes.py (thin web layer) ---- schemas/summary.py (Pydantic)
+   |
+   v
++-- AI service layer: backend/app/llm/ ----------------+
+|  summarizer.py                                       |
+|    |-- prompts.py       prompt templates             |
+|    |-- client.py -----> OpenAI-compatible API        |
+|    |-- json_stream.py   streaming JSON helper        |
+|    '-- pricing.py       token cost in USD            |
++------------------------------------------------------+
 ```
 
 ### Project structure
