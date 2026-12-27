@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import "./App.css";
 import { streamSummary } from "./api";
 import HistoryList from "./components/HistoryList";
+import LoadingMessage from "./components/LoadingMessage";
 import LiveSummary from "./components/LiveSummary";
 import SummarizerForm from "./components/SummarizerForm";
 import SummaryResult from "./components/SummaryResult";
@@ -88,9 +89,7 @@ function App() {
 
       <SummarizerForm isLoading={isLoading} onSubmit={handleSubmit} />
 
-      {isLoading && !liveText && (
-        <p className="loading">Thinking... the summary will appear in a moment.</p>
-      )}
+      {isLoading && !liveText && <LoadingMessage />}
       {error && <p className="error-box">{error}</p>}
       {!data && liveText && <LiveSummary text={liveText} />}
 
