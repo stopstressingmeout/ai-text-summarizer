@@ -1,5 +1,11 @@
 # AI Text Summarizer
 
+**Live demo:** https://ai-text-summarizer-1-c7ej.onrender.com/
+(Hosted on a free plan, so the first request after a quiet period can take about a minute while the server wakes up.)
+
+![AI Text Summarizer screenshot](docs/1.png)
+![AI Text Summarizer screenshot](docs/2.png)
+
 Paste text, choose a style and length, and watch the summary stream in word by word. Every request shows its token usage and estimated cost in USD.
 
 ## Features
